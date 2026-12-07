@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { Globe, PencilRuler, LayoutDashboard, ExternalLink, RefreshCw } from 'lucide-react';
 
-// The Peninsula Siding marketing site (Next.js + Payload CMS). Editing lives in
-// the site's own builder/admin (separate auth); this panel surfaces it inside the
-// CRM and shows a live preview. Leads from the site's forms flow into Leads.
-const SITE = 'https://psc-website-7ilb.vercel.app';
+// The SEA Design & Build website (Next.js + Payload CMS, Serv-OS/sea-website).
+// Editing lives in the site's own admin (separate login); this panel surfaces it
+// inside the CRM and shows a live preview. Leads from the site's forms and cost
+// estimator flow into Leads. Switch SITE to https://seadesignbuild.com once the
+// domain's DNS points at Vercel.
+const SITE = 'https://sea-website-pi.vercel.app';
 
 const CARDS = [
-  { key: 'builder', label: 'Page Builder', href: `${SITE}/builder`, icon: PencilRuler,
-    desc: 'Drag-and-drop editor for every marketing page — copy, images, layout.' },
-  { key: 'admin', label: 'CMS / Admin', href: `${SITE}/admin`, icon: LayoutDashboard,
-    desc: 'Payload admin: blog posts, gallery projects, media, menus & site settings.' },
+  { key: 'admin', label: 'Log in to the website', href: `${SITE}/admin`, icon: LayoutDashboard,
+    desc: 'Edit pages, services, city pages, blog posts, projects, photos, reviews and site settings.' },
+  { key: 'estimator', label: 'Cost estimator', href: `${SITE}/admin/globals/estimator-settings`, icon: PencilRuler,
+    desc: 'Rates, markup and allowances used by the online cost estimator.' },
   { key: 'live', label: 'Live site', href: SITE, icon: Globe,
     desc: 'Open the published website in a new tab.' },
 ];
@@ -51,7 +53,7 @@ export default function WebsitePanel() {
           <div className="glass-card rounded-2xl p-4 border-l-2 border-emerald-300">
             <div className="text-sm font-bold text-paper mb-1">Lead capture</div>
             <div className="text-xs text-muted leading-relaxed">
-              The site's contact form and instant-estimate studio feed straight into <span className="text-paper font-semibold">Leads</span> —
+              The site's contact forms and cost estimator feed straight into <span className="text-paper font-semibold">Leads</span> —
               each submission creates a lead (with contact, source and project details) at the <span className="text-paper font-semibold">New</span> stage,
               ready to work through the pipeline.
             </div>
@@ -61,13 +63,13 @@ export default function WebsitePanel() {
           <div className="glass-card rounded-2xl overflow-hidden">
             <div className="px-4 py-3 border-b border-bdr flex items-center gap-2">
               <h3 className="text-sm font-bold text-paper">Live preview</h3>
-              <span className="text-[10px] text-dim">Read-only — edit via the Page Builder above</span>
+              <span className="text-[10px] text-dim">Read only. Edit by logging in to the website above</span>
               <button onClick={() => setNonce(n => n + 1)} className="ml-auto text-xs text-muted hover:text-paper flex items-center gap-1"><RefreshCw size={12} /> Reload</button>
             </div>
             <iframe
               key={nonce}
               src={SITE}
-              title="Peninsula Siding website"
+              title="SEA Design & Build website"
               className="w-full bg-white"
               style={{ height: '70vh', border: 0 }}
               sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
