@@ -86,6 +86,22 @@ function attributionColumns(a: unknown, fallbackReferrer: unknown): Record<strin
   return out;
 }
 
+// Spam block list lookup. Emails lower case; phones by their last 10 digits (see SQL 093).
+// Any lookup error lets the form through: a real customer must never be lost.
+async function isBlockedSpam(supabase: any, email: string | null, phone: string | null): Promise<boolean> {
+  const e = (email || "").trim().toLowerCase();
+  const digits = (phone || "").replace(/\D/g, "");
+  const p = digits.length >= 7 ? digits.slice(-10) : "";
+  const ors: string[] = [];
+  if (e) ors.push(`and(kind.eq.email,value.eq.${JSON.stringify(e)})`);
+  if (p) ors.push(`and(kind.eq.phone,value.eq.${p})`);
+  if (!ors.length) return false;
+  try {
+    const { data, error } = await supabase.from("spam_blocks").select("id").or(ors.join(",")).limit(1);
+    return !error && !!data?.length;
+  } catch { return false; }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
@@ -186,6 +202,16 @@ serve(async (req) => {
       let contactId: string | null = null;
       const email = mapped.email || null;
       const phone = mapped.phone || null;
+
+      // Spam block list (SEA, 11 Dec 2026): an email or phone deleted as spam before is
+      // dropped quietly. The sender sees the normal thank you, so they do not try again.
+      if (await isBlockedSpam(supabase, email, phone)) {
+        return json({
+          success: true,
+          message: form.settings?.success_message || "Thanks — we'll be in touch shortly.",
+          redirect_url: form.settings?.redirect_url || null,
+        });
+      }
       if (email || phone) {
         let q = supabase.from("contacts").select("id").limit(1);
         if (email) q = q.ilike("email", email);

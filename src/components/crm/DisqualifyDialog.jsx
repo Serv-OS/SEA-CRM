@@ -39,7 +39,7 @@ export default function DisqualifyDialog({ leadName, onCancel, onConfirm }) {
           ))}
           {reason === SPAM && (
             <div className="mt-1 px-3 py-2 rounded-xl border border-red-300 bg-red-50 text-sm text-red-700">
-              Spam is deleted for good: the lead, and its contact and address if nothing else uses them.
+              Spam is deleted for good, and their email and phone are blocked from sending the website form again.
             </div>
           )}
           {reason === OTHER && (
