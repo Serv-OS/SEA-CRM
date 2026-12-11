@@ -65,6 +65,14 @@ begin
   delete from stage_history where object_type = 'lead' and object_id = p_lead_id;
   delete from leads where id = p_lead_id;
 
+  -- The form links the spam contact to the spam address. Drop that one link so the pair
+  -- can go; any other link (a real job, a company) still keeps them.
+  if v_contact is not null and v_location is not null then
+    delete from associations
+     where (from_type = 'contact' and from_id = v_contact and to_type = 'location' and to_id = v_location)
+        or (from_type = 'location' and from_id = v_location and to_type = 'contact' and to_id = v_contact);
+  end if;
+
   if v_contact is not null
      and not exists (select 1 from associations where (from_type = 'contact' and from_id = v_contact) or (to_type = 'contact' and to_id = v_contact)) then
     begin
