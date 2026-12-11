@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Globe, PencilRuler, LayoutDashboard, ExternalLink, RefreshCw } from 'lucide-react';
+import WebsiteTraffic from './WebsiteTraffic.jsx';
 
 // The SEA Design & Build website (Next.js + Payload CMS, Serv-OS/sea-website).
 // Editing lives in the site's own admin (separate login); this panel surfaces it
@@ -34,6 +35,8 @@ export default function WebsitePanel() {
 
       <div className="flex-1 overflow-y-auto p-6">
         <div className="max-w-[1100px] space-y-5">
+          <WebsiteTraffic />
+
           {/* Quick links into the site's editing surfaces */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {CARDS.map(({ key, label, href, icon: Icon, desc }) => (
