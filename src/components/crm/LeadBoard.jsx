@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import DisqualifyDialog from './DisqualifyDialog.jsx';
+import { isSpamReason } from '../../lib/disqualifyReasons';
 import { FIRST_STAGE } from '../../lib/dealStages';
 import { LEAD_STAGES, LEAD_STAGE_MAP, ACTIVE_LEAD_STAGES, DEAL_STEP, leadStep } from '../../lib/leadStages';
 import { PROJECT_SCOPES, scopeLabel } from '../../lib/projectScope.js';
@@ -172,6 +173,14 @@ export default function LeadBoard({ profile, onNavigate, prefill, onPrefillConsu
   const confirmDisqualify = async (reason) => {
     const lead = dqFor;
     if (!lead) return;
+    if (isSpamReason(reason)) {
+      // Spam is deleted for good (SEA, 11 Dec 2026), with the contact and address it made.
+      const { error } = await supabase.rpc('delete_spam_lead', { p_lead_id: lead.id });
+      if (error) { alert('Could not delete this spam lead: ' + error.message); return; }
+    setDqFor(null);
+    load();
+    return;
+    }
     await supabase.from('leads').update({ stage: 'disqualified', disqualified_reason: reason }).eq('id', lead.id);
     await supabase.from('stage_history').insert({ object_type: 'lead', object_id: lead.id, from_stage: lead.stage, to_stage: 'disqualified', changed_by: profile.id });
     setDqFor(null);
